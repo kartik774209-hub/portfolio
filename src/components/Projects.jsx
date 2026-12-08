@@ -7,7 +7,8 @@ import projects from "@/data/projects";
 
 // Returns how many cards visible based on screen width
 function useVisible() {
-  const [visible, setVisible] = useState(3);
+  const [visible, setVisible] = useState(3); // default 3 for SSR
+
   useEffect(() => {
     function update() {
       if (window.innerWidth < 640) setVisible(1);
@@ -18,6 +19,7 @@ function useVisible() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, []);
+
   return visible;
 }
 
@@ -113,6 +115,7 @@ export default function Projects() {
                             src={project.image}
                             alt={project.title}
                             fill
+                            priority={i < 3}
                             className="object-cover transition-transform duration-500 group-hover:scale-110"
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           />
