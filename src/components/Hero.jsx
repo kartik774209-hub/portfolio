@@ -415,7 +415,7 @@ export default function Hero() {
   return (
     <section
       id="home"
-      style={{ minHeight: "100vh", position: "relative", overflow: "visible" }}
+      style={{ minHeight: "100svh", position: "relative", overflow: "visible" }}
       className="flex items-center justify-center"
     >
       {/* Background blobs */}
@@ -426,7 +426,7 @@ export default function Hero() {
         animate={introDone ? { scale:[1,1.12,1], opacity:[0.1,0.2,0.1] } : { scale:1, opacity:0 }}
         transition={{ duration:9, repeat:Infinity, ease:"easeInOut", delay:2 }} />
 
-      <div className="max-w-7xl mx-auto px-6 py-24 w-full flex flex-col lg:flex-row items-start gap-16">
+      <div className="max-w-7xl mx-auto px-6 py-16 sm:py-24 w-full flex flex-col lg:flex-row items-start gap-8 lg:gap-16">
 
         {/* Left: text */}
         <div className="flex-1 text-center lg:text-left pt-4">

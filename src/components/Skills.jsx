@@ -8,12 +8,12 @@ import { TABS } from "@/data/skills";
 import MernExpertise from "./MernExpertise";
 
 // ─── SkillCard ────────────────────────────────────────────────────────────────
-function SkillCard({ skill, offset, accent, accentRgb, isCenter, onClick, prefersReducedMotion }) {
+function SkillCard({ skill, offset, accent, accentRgb, isCenter, onClick, prefersReducedMotion, stageW }) {
   const absOffset = Math.abs(offset);
   if (absOffset > 4) return null;
 
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
-  const TX = offset * (isMobile ? 80 : 170);
+  const isMobile = stageW < 480;
+  const TX = offset * (isMobile ? 72 : 170);
   const TZ = -absOffset * 100;
   const RY = prefersReducedMotion ? 0 : -offset * 40;
   const opacity = Math.max(0, 1 - absOffset * 0.18);
@@ -143,11 +143,14 @@ function SkillCard({ skill, offset, accent, accentRgb, isCenter, onClick, prefer
 // ─── SkillsCoverflow ──────────────────────────────────────────────────────────
 function SkillsCoverflow({ tab, prefersReducedMotion }) {
   const [current, setCurrent] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const dragStart = useRef(0);
-  const autoRef = useRef(null);
-  const stageRef = useRef(null);
+  const dragStartX = useRef(0);
+  const dragStartY = useRef(0);
+  const isDragging = useRef(false);
+  const axisRef    = useRef(null);
+  const autoRef    = useRef(null);
+  const stageRef   = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [stageW, setStageW]   = useState(600);
 
   const { skills, accent, accentRgb } = tab;
   const count = skills.length;
@@ -175,19 +178,41 @@ function SkillsCoverflow({ tab, prefersReducedMotion }) {
     if (e.key === "ArrowRight") { e.preventDefault(); next(); }
   }, [prev, next]);
 
-  // Touch / drag
+  // Pointer-based drag with axis lock — works for touch and mouse
   const handleDragStart = useCallback((e) => {
-    dragStart.current = e.touches?.[0]?.clientX ?? e.clientX;
-    setDragging(true);
+    dragStartX.current = e.clientX;
+    dragStartY.current = e.clientY;
+    isDragging.current = true;
+    axisRef.current    = null;
+  }, []);
+
+  const handleDragMove = useCallback((e) => {
+    if (!isDragging.current || axisRef.current) return;
+    const dx = Math.abs(e.clientX - dragStartX.current);
+    const dy = Math.abs(e.clientY - dragStartY.current);
+    if (dx > 8 || dy > 8) {
+      axisRef.current = dx >= dy ? "h" : "v";
+    }
   }, []);
 
   const handleDragEnd = useCallback((e) => {
-    if (!dragging) return;
-    const endX = e.changedTouches?.[0]?.clientX ?? e.clientX;
-    const delta = dragStart.current - endX;
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    if (axisRef.current !== "h") { axisRef.current = null; return; }
+    axisRef.current = null;
+    const delta = dragStartX.current - e.clientX;
     if (Math.abs(delta) > 50) delta > 0 ? next() : prev();
-    setDragging(false);
-  }, [dragging, next, prev]);
+  }, [next, prev]);
+
+  // Measure stage width for responsive card offset (SSR-safe, updates on resize)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setStageW(el.clientWidth));
+    ro.observe(el);
+    setStageW(el.clientWidth);
+    return () => ro.disconnect();
+  }, []);
 
   return (
     <div
@@ -216,16 +241,18 @@ function SkillsCoverflow({ tab, prefersReducedMotion }) {
           ref={stageRef}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          onTouchStart={handleDragStart}
-          onTouchEnd={handleDragEnd}
-          onMouseDown={handleDragStart}
-          onMouseUp={handleDragEnd}
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={() => { isDragging.current = false; axisRef.current = null; }}
           style={{
             perspective: "900px",
             height: "400px",
             position: "relative",
             overflow: "hidden",
             touchAction: "pan-y",
+            overflowAnchor: "none",
+            userSelect: "none",
           }}
         >
 
@@ -240,6 +267,7 @@ function SkillsCoverflow({ tab, prefersReducedMotion }) {
                 isCenter={i === current}
                 onClick={() => i !== current && setCurrent(i)}
                 prefersReducedMotion={prefersReducedMotion}
+                stageW={stageW}
               />
             ))}
           </AnimatePresence>
@@ -342,7 +370,7 @@ export default function Skills() {
   const activeTab = TABS[activeIdx];
 
   return (
-    <section id="skills" className="py-28 relative overflow-hidden">
+    <section id="skills" className="py-28 relative overflow-hidden" style={{ overflowAnchor: "none" }}>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-950/10 to-transparent pointer-events-none" />
 
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">

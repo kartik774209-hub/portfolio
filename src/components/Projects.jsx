@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  useState, useEffect, useRef, useCallback, useReducer,
+  useState, useEffect, useRef, useCallback,
 } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
@@ -674,7 +674,156 @@ function ProjectDetailPanel({ project, index, total, prefersReducedMotion }) {
   );
 }
 
-// ─── ProjectRing ──────────────────────────────────────────────────────────────
+// ─── MobileProjectList ─────────────────────────────────────────────────────────
+// Scroll-snap horizontal card list — no 3D, no perspective, works on all mobile sizes
+function MobileProjectList() {
+  const scrollRef = useRef(null);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  // Sync dot indicator to scroll position
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const handler = () => {
+      const idx = Math.round(el.scrollLeft / el.clientWidth);
+      setActiveIdx(idx);
+    };
+    el.addEventListener("scroll", handler, { passive: true });
+    return () => el.removeEventListener("scroll", handler);
+  }, []);
+
+  const scrollTo = (idx) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <div style={{ overflowAnchor: "none" }}>
+      {/* Scroll container */}
+      <div
+        ref={scrollRef}
+        style={{
+          display: "flex",
+          overflowX: "auto",
+          scrollSnapType: "x mandatory",
+          overscrollBehaviorX: "contain",
+          scrollbarWidth: "none",
+          WebkitOverflowScrolling: "touch",
+          gap: "16px",
+          paddingLeft: "8px",
+          paddingRight: "8px",
+        }}
+      >
+        {projects.map((p, i) => {
+          const rgb = hex2rgb(p.accent);
+          return (
+            <div
+              key={p.title}
+              style={{
+                flex: "0 0 85vw",
+                maxWidth: "340px",
+                scrollSnapAlign: "center",
+                borderRadius: "16px",
+                background: "#1b1230",
+                border: `1px solid rgba(${rgb},0.4)`,
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              {/* Screenshot */}
+              <div style={{ background: "#140b24", flexShrink: 0 }}>
+                {p.image ? (
+                  <Image
+                    src={p.image}
+                    alt={p.title}
+                    width={340}
+                    height={212}
+                    style={{ width: "100%", height: "auto", display: "block", objectFit: "contain" }}
+                    sizes="85vw"
+                  />
+                ) : (
+                  <div className={`bg-gradient-to-br ${p.gradient} flex items-center justify-center`}
+                    style={{ aspectRatio: "16/10" }}>
+                    <span style={{ fontSize: "40px" }}>{p.emoji}</span>
+                  </div>
+                )}
+              </div>
+              {/* Body */}
+              <div style={{ padding: "14px 16px 16px", flex: 1, display: "flex", flexDirection: "column", gap: "8px" }}>
+                {/* Badge */}
+                <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold w-fit ${p.badgeColor}`}>
+                  {p.badge}
+                </span>
+                {/* Title */}
+                <p style={{ fontFamily: "var(--font-heading),sans-serif", fontSize: "14px", fontWeight: 600, color: "#fff", lineHeight: 1.3, margin: 0 }}>
+                  {p.title}
+                </p>
+                {/* Desc */}
+                <p style={{ fontSize: "12px", color: "rgba(156,163,175,0.85)", lineHeight: 1.5, margin: 0,
+                  display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                  {p.desc}
+                </p>
+                {/* Tech chips */}
+                <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+                  {p.tags.slice(0, 4).map(t => (
+                    <span key={t} style={{ fontSize: "10px", padding: "2px 7px", borderRadius: "9999px",
+                      background: `rgba(${rgb},0.1)`, color: `rgba(${rgb},0.9)`,
+                      border: `1px solid rgba(${rgb},0.22)` }}>{t}</span>
+                  ))}
+                  {p.tags.length > 4 && (
+                    <span style={{ fontSize: "10px", padding: "2px 7px", borderRadius: "9999px",
+                      background: "rgba(75,85,99,0.3)", color: "rgba(156,163,175,0.7)",
+                      border: "1px solid rgba(75,85,99,0.3)" }}>+{p.tags.length - 4}</span>
+                  )}
+                </div>
+                {/* Buttons */}
+                <div style={{ display: "flex", gap: "8px", marginTop: "auto", paddingTop: "8px" }}>
+                  <a href={p.github} target="_blank" rel="noopener noreferrer"
+                    style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                      gap: "5px", padding: "10px 0", minHeight: "44px", borderRadius: "10px",
+                      border: "1px solid rgba(75,85,99,0.5)", color: "rgba(209,213,219,0.9)",
+                      fontSize: "12px", fontWeight: 600, textDecoration: "none" }}>
+                    <Code2 size={13} /> Code
+                  </a>
+                  {p.live && p.live !== "#" ? (
+                    <a href={p.live} target="_blank" rel="noopener noreferrer"
+                      style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                        gap: "5px", padding: "10px 0", minHeight: "44px", borderRadius: "10px",
+                        background: "linear-gradient(135deg,#7c3aed,#6d28d9)", color: "#fff",
+                        fontSize: "12px", fontWeight: 600, textDecoration: "none" }}>
+                      <ExternalLink size={13} /> Live
+                    </a>
+                  ) : (
+                    <span style={{ flex: 1, display: "inline-flex", alignItems: "center", justifyContent: "center",
+                      padding: "10px 0", minHeight: "44px", borderRadius: "10px",
+                      background: "rgba(55,65,81,0.3)", color: "rgba(107,114,128,0.6)",
+                      fontSize: "12px", fontWeight: 600 }}>Soon</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Dots */}
+      <div style={{ display: "flex", justifyContent: "center", gap: "6px", marginTop: "12px" }}>
+        {projects.map((p, i) => (
+          <button key={i} onClick={() => scrollTo(i)} aria-label={`Project ${i + 1}`}
+            style={{ height: "6px", borderRadius: "3px",
+              width: i === activeIdx ? "20px" : "6px",
+              background: i === activeIdx ? p.accent : "rgba(75,85,99,0.5)",
+              border: "none", cursor: "pointer", padding: 0,
+              transition: "width 300ms ease, background 300ms ease" }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+
 function ProjectRing({ prefersReducedMotion }) {
   const stageRef    = useRef(null);
   const tiltWrapRef = useRef(null);
@@ -811,6 +960,8 @@ function ProjectRing({ prefersReducedMotion }) {
             touchAction: "pan-y",
             outline: "none",
             userSelect: "none",
+            overflowAnchor: "none",
+            overscrollBehavior: "contain",
           }}
         >
           {/* Floor rings */}
@@ -934,7 +1085,7 @@ export default function Projects() {
   }, []);
 
   return (
-    <section id="projects" className="py-20 md:py-28 relative overflow-hidden">
+    <section id="projects" className="py-20 md:py-28 relative overflow-hidden" style={{ overflowAnchor: "none" }}>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-950/8 to-transparent pointer-events-none" />
       <motion.div className="absolute top-20 -left-20 w-80 h-80 bg-purple-600/8 rounded-full blur-3xl"
         animate={{ x: [0, 50, 0] }} transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
@@ -946,9 +1097,19 @@ export default function Projects() {
           <ProjectsHeader prefersReducedMotion={prefersReducedMotion} />
         </AnimateOnScroll>
 
-        <AnimateOnScroll direction="up" delay={0.1}>
-          <ProjectRing prefersReducedMotion={prefersReducedMotion} />
-        </AnimateOnScroll>
+        {/* Mobile: simple scroll-snap card list (no 3D) */}
+        <div className="sm:hidden">
+          <AnimateOnScroll direction="up" delay={0.1}>
+            <MobileProjectList />
+          </AnimateOnScroll>
+        </div>
+
+        {/* Desktop/tablet: 3D ring carousel */}
+        <div className="hidden sm:block">
+          <AnimateOnScroll direction="up" delay={0.1}>
+            <ProjectRing prefersReducedMotion={prefersReducedMotion} />
+          </AnimateOnScroll>
+        </div>
 
         <AnimateOnScroll direction="up" delay={0.2} className="text-center mt-10 md:mt-14">
           <a href="https://github.com/" target="_blank" rel="noopener noreferrer"

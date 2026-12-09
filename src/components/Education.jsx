@@ -368,21 +368,37 @@ function EduCarousel({ selectedIdx, onSelect, prefersReducedMotion }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Swipe / drag ──────────────────────────────────────────────────────────
-  const startX  = useRef(0);
-  const isDown  = useRef(false);
+  const startX    = useRef(0);
+  const startY    = useRef(0);
+  const isDown    = useRef(false);
+  const axisRef   = useRef(null); // "h" | "v" | null
 
   const onPointerDown = useCallback((e) => {
     if (e.target.closest("button, a")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isDown.current = true;
+    axisRef.current = null;
     startX.current = e.clientX;
+    startY.current = e.clientY;
+  }, []);
+
+  const onPointerMove = useCallback((e) => {
+    if (!isDown.current || axisRef.current) return;
+    const dx = Math.abs(e.clientX - startX.current);
+    const dy = Math.abs(e.clientY - startY.current);
+    if (dx > 8 || dy > 8) {
+      axisRef.current = dx >= dy ? "h" : "v";
+    }
   }, []);
 
   const onPointerUp = useCallback((e) => {
     if (!isDown.current) return;
     isDown.current = false;
+    // Only change slide on horizontal swipe
+    if (axisRef.current !== "h") { axisRef.current = null; return; }
+    axisRef.current = null;
     const dx = e.clientX - startX.current;
-    if (Math.abs(dx) > 60) {
+    if (Math.abs(dx) > 50) {
       onSelect(dx < 0
         ? Math.min(selectedIdx + 1, TOTAL - 1)
         : Math.max(selectedIdx - 1, 0)
@@ -390,7 +406,10 @@ function EduCarousel({ selectedIdx, onSelect, prefersReducedMotion }) {
     }
   }, [selectedIdx, onSelect]);
 
-  const onPointerCancel = useCallback(() => { isDown.current = false; }, []);
+  const onPointerCancel = useCallback(() => {
+    isDown.current = false;
+    axisRef.current = null;
+  }, []);
 
   return (
     <div
@@ -414,8 +433,10 @@ function EduCarousel({ selectedIdx, onSelect, prefersReducedMotion }) {
         touchAction: "pan-y",
         userSelect: "none",
         cursor: "grab",
+        overflowAnchor: "none",
       }}
       onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
     >
@@ -433,6 +454,7 @@ function EduCarousel({ selectedIdx, onSelect, prefersReducedMotion }) {
           boxShadow: "0 0 10px rgba(168,85,247,0.4)",
           pointerEvents: "none",
           zIndex: 0,
+          overflowAnchor: "none",
         }}
       />
 
@@ -518,6 +540,7 @@ export default function Education() {
       ref={sectionRef}
       className="pt-16 pb-16 relative"
       onKeyDown={handleKeyDown}
+      style={{ overflowAnchor: "none" }}
     >
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-950/8 to-transparent pointer-events-none" />
 

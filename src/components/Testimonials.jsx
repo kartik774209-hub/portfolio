@@ -445,6 +445,7 @@ export default function Testimonials() {
       className="py-28 relative overflow-hidden"
       onKeyDown={onKeyDown}
       tabIndex={-1}
+      style={{ overflowAnchor: "none" }}
     >
       {/* Background accents */}
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-violet-950/10 to-transparent pointer-events-none" />
@@ -510,6 +511,7 @@ export default function Testimonials() {
               overflowY: "visible",
               touchAction: "pan-y",
               overscrollBehavior: "contain",
+              overflowAnchor: "none",
             }}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
