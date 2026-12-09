@@ -1,4 +1,4 @@
-import { Geist, Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Geist, Space_Grotesk, JetBrains_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import IntroLoader from "@/components/IntroLoader";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -18,6 +18,13 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-mono",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-serif",
 });
 
 export const metadata = {
@@ -53,7 +60,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body
-        className={`${geist.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} bg-gray-950 text-white antialiased`}
+        className={`${geist.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable} bg-gray-950 text-white antialiased`}
         style={{ fontFamily: "var(--font-body), sans-serif" }}
       >
         {/* IntroLoader is first child — renders the fixed overlay markup */}
