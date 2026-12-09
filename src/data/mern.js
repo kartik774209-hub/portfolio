@@ -1,0 +1,38 @@
+export const MERN = [
+  {
+    letter: "M",
+    name: "MongoDB",
+    role: "NoSQL Database",
+    accent: "#10b981",
+    accentRgb: "16,185,129",
+    arcRotateY: 26,
+    arcTranslateZ: -40,
+  },
+  {
+    letter: "E",
+    name: "Express.js",
+    role: "Backend Framework",
+    accent: "#eab308",
+    accentRgb: "234,179,8",
+    arcRotateY: 9,
+    arcTranslateZ: -8,
+  },
+  {
+    letter: "R",
+    name: "React.js",
+    role: "Frontend Library",
+    accent: "#3b82f6",
+    accentRgb: "59,130,246",
+    arcRotateY: -9,
+    arcTranslateZ: -8,
+  },
+  {
+    letter: "N",
+    name: "Node.js",
+    role: "Runtime Environment",
+    accent: "#22c55e",
+    accentRgb: "34,197,94",
+    arcRotateY: -26,
+    arcTranslateZ: -40,
+  },
+];

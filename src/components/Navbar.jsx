@@ -28,8 +28,10 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="#home" className="text-2xl font-bold text-white">
-          Kartik<span className="text-purple-500">.</span>
+        <a href="#home" className="text-2xl font-bold text-white" style={{ fontFamily: "var(--font-heading), sans-serif" }}>
+          <span data-intro-target style={{ fontFamily: "var(--font-heading), sans-serif", fontWeight: 700, letterSpacing: "-0.02em" }}>
+            Kartik<span style={{ color: "#a855f7" }}>.</span>
+          </span>
         </a>
 
         <ul className="hidden md:flex items-center gap-8">
@@ -56,12 +58,6 @@ export default function Navbar() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
             </svg>
             Resume
-          </a>
-          <a
-            href="#contact"
-            className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 hover:shadow-lg hover:shadow-purple-500/25"
-          >
-            Hire Me
           </a>
         </div>
 
@@ -92,15 +88,6 @@ export default function Navbar() {
                 </a>
               </li>
             ))}
-            <li>
-              <a
-                href="#contact"
-                onClick={() => setMenuOpen(false)}
-                className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-full text-sm font-medium transition-colors duration-200 mt-2"
-              >
-                Hire Me
-              </a>
-            </li>
             <li>
               <a
                 href="/resume.pdf"

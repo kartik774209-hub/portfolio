@@ -1,7 +1,31 @@
 @import "tailwindcss";
 
+/* ── Space Grotesk for all headings ── */
+@theme {
+  --font-heading: var(--font-heading), sans-serif;
+  --font-body: var(--font-body), sans-serif;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading), sans-serif;
+  letter-spacing: -0.01em;
+}
+
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth removed — Lenis handles smooth scrolling */
+  scrollbar-gutter: stable;
+}
+
+/* ── Lenis smooth scroll ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* ── Custom scrollbar ── */
@@ -101,4 +125,186 @@ nav, main, footer, section {
 }
 .glow-blue {
   box-shadow: 0 0 30px rgba(59, 130, 246, 0.25), 0 0 60px rgba(59, 130, 246, 0.08);
+}
+
+/* ══════════════════════════════════════
+   GET IN TOUCH — ANIMATED BORDER
+══════════════════════════════════════ */
+
+/* Outer anchor */
+.git-btn {
+  isolation: isolate;
+}
+
+/* Border track — the clipping container */
+.git-border-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  overflow: hidden;        /* ← this is what clips the spinner to the pill shape */
+  padding: 1.5px;          /* border thickness */
+  box-sizing: border-box;
+  z-index: 0;
+}
+
+/* The spinning conic gradient — must be LARGER than the button
+   so its center sits at the button center and its colors reach all corners */
+.git-border-spin {
+  position: absolute;
+  /* Pull it out in every direction so the conic covers the full border ring */
+  inset: -100%;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent  0deg,
+    #a855f7     40deg,
+    #8b5cf6     80deg,
+    #3b82f6    140deg,
+    #22d3ee    180deg,
+    #3b82f6    220deg,
+    #8b5cf6    280deg,
+    #a855f7    320deg,
+    transparent 360deg
+  );
+  animation: git-spin 2.8s linear infinite;
+}
+
+/* Dark inner fill — sits inside the 1.5px border track */
+.git-inner {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 9999px;
+  background: rgba(7, 7, 15, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 1;
+}
+
+/* Outer glow that intensifies on hover */
+.git-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  box-shadow:
+    0 0 14px rgba(139, 92, 246, 0.6),
+    0 0 28px rgba(59,  130, 246, 0.3),
+    0 0 42px rgba(34,  211, 238, 0.15);
+  z-index: 0;
+}
+.git-btn:hover .git-glow {
+  opacity: 1;
+}
+
+/* Normal resting glow */
+.git-btn {
+  box-shadow:
+    0 0 8px  rgba(139, 92, 246, 0.2),
+    0 0 16px rgba(59,  130, 246, 0.08);
+  transition: color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+}
+.git-btn:hover {
+  color: white;
+  box-shadow:
+    0 0 16px rgba(139, 92, 246, 0.45),
+    0 0 32px rgba(59,  130, 246, 0.2);
+}
+
+@keyframes git-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .git-border-spin {
+    animation: none;
+    background: conic-gradient(
+      from 0deg,
+      #8b5cf6 0deg,
+      #3b82f6 120deg,
+      #22d3ee 240deg,
+      #8b5cf6 360deg
+    );
+  }
+}
+
+/* ══════════════════════════════════════
+   MERN DATA FLOW DOTS
+══════════════════════════════════════ */
+@keyframes mern-flow {
+  0%   { left: 0%;   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+.mern-dot {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow: 0 0 10px #a855f7, 0 0 20px rgba(168,85,247,0.5);
+  transform: translate(-50%, -50%);
+  animation: mern-flow 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mern-dot { display: none; }
+}
+
+/* ══════════════════════════════════════
+   INTRO LOADER
+══════════════════════════════════════ */
+
+/* Overlay hidden by default; shown only when intro should play */
+#intro-root {
+  display: none;
+}
+html.intro-pending #intro-root {
+  display: block;
+}
+
+/* Lock scroll while intro is running */
+html.intro-pending,
+html.intro-pending body {
+  overflow: hidden;
+}
+
+/* Hide the real logo text until intro finishes (FLIP target) */
+html.intro-pending [data-intro-target] {
+  visibility: hidden;
+}
+
+/* Once intro is done, make sure logo is visible */
+html.intro-done [data-intro-target] {
+  visibility: visible;
+}
+
+/* ══════════════════════════════════════
+   TERMINAL CONTACT FORM
+══════════════════════════════════════ */
+@keyframes term-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.term-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: #a855f7;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: term-blink 1s step-start infinite;
+}
+@keyframes term-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+  50%       { opacity: 0.75; box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+}
+.term-pulse {
+  animation: term-pulse 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .term-cursor, .term-pulse { animation: none; }
 }

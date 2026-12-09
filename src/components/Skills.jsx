@@ -1,208 +1,388 @@
 "use client";
-import { useState } from "react";
-import { motion } from "framer-motion";
+
+import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import AnimateOnScroll from "./AnimateOnScroll";
+import { TABS } from "@/data/skills";
+import MernExpertise from "./MernExpertise";
 
-/* ── Slide rows with per-skill hover colors ── */
-const row1 = [
-  { name: "React.js",      icon: "⚛️", color: "hover:border-blue-400/60 hover:bg-blue-900/20 hover:text-blue-300"       },
-  { name: "Next.js",       icon: "▲",  color: "hover:border-white/40 hover:bg-white/5 hover:text-white"                 },
-  { name: "JavaScript",    icon: "🟨", color: "hover:border-yellow-400/60 hover:bg-yellow-900/20 hover:text-yellow-300" },
-  { name: "HTML5",         icon: "🔶", color: "hover:border-orange-400/60 hover:bg-orange-900/20 hover:text-orange-300" },
-  { name: "CSS3",          icon: "🔷", color: "hover:border-blue-400/60 hover:bg-blue-900/20 hover:text-blue-300"       },
-  { name: "Tailwind CSS",  icon: "💨", color: "hover:border-cyan-400/60 hover:bg-cyan-900/20 hover:text-cyan-300"       },
-  { name: "Redux Toolkit", icon: "🔀", color: "hover:border-purple-400/60 hover:bg-purple-900/20 hover:text-purple-300" },
-  { name: "TypeScript",    icon: "🔵", color: "hover:border-blue-400/60 hover:bg-blue-900/20 hover:text-blue-300"       },
-];
+// ─── SkillCard ────────────────────────────────────────────────────────────────
+function SkillCard({ skill, offset, accent, accentRgb, isCenter, onClick, prefersReducedMotion }) {
+  const absOffset = Math.abs(offset);
+  if (absOffset > 4) return null;
 
-const row2 = [
-  { name: "Node.js",    icon: "🟢", color: "hover:border-green-400/60 hover:bg-green-900/20 hover:text-green-300"     },
-  { name: "Express.js", icon: "⚡", color: "hover:border-yellow-400/60 hover:bg-yellow-900/20 hover:text-yellow-300" },
-  { name: "MongoDB",    icon: "🍃", color: "hover:border-green-400/60 hover:bg-green-900/20 hover:text-green-300"     },
-  { name: "REST API",   icon: "🔗", color: "hover:border-purple-400/60 hover:bg-purple-900/20 hover:text-purple-300" },
-  { name: "JWT Auth",   icon: "🔐", color: "hover:border-red-400/60 hover:bg-red-900/20 hover:text-red-300"           },
-  { name: "Git",        icon: "🔀", color: "hover:border-orange-400/60 hover:bg-orange-900/20 hover:text-orange-300" },
-  { name: "GitHub",     icon: "🐙", color: "hover:border-white/40 hover:bg-white/5 hover:text-white"                 },
-  { name: "Postman",    icon: "📮", color: "hover:border-orange-400/60 hover:bg-orange-900/20 hover:text-orange-300" },
-];
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+  const TX = offset * (isMobile ? 80 : 170);
+  const TZ = -absOffset * 100;
+  const RY = prefersReducedMotion ? 0 : -offset * 40;
+  const opacity = Math.max(0, 1 - absOffset * 0.18);
+  const zIndex = 10 - absOffset;
+  const scale = isCenter ? 1 : 0.92;
 
-/* ── Stack tabs data ── */
-const stackData = {
-  Frontend: [
-    { name: "React.js",      icon: "⚛️", level: 85 },
-    { name: "Next.js",       icon: "▲",  level: 80 },
-    { name: "JavaScript",    icon: "🟨", level: 88 },
-    { name: "HTML5",         icon: "🔶", level: 95 },
-    { name: "CSS3",          icon: "🔷", level: 90 },
-    { name: "Tailwind CSS",  icon: "💨", level: 85 },
-    { name: "Redux Toolkit", icon: "🔀", level: 75 },
-  ],
-  Backend: [
-    { name: "Node.js",    icon: "🟢", level: 80 },
-    { name: "Express.js", icon: "⚡", level: 78 },
-    { name: "REST API",   icon: "🔗", level: 82 },
-    { name: "JWT Auth",   icon: "🔐", level: 75 },
-  ],
-  Database: [
-    { name: "MongoDB",  icon: "🍃", level: 80 },
-    { name: "Mongoose", icon: "🗄️", level: 78 },
-  ],
-  Tools: [
-    { name: "Git",     icon: "🔀", level: 82 },
-    { name: "GitHub",  icon: "🐙", level: 85 },
-    { name: "Postman", icon: "📮", level: 80 },
-    { name: "VS Code", icon: "💻", level: 90 },
-  ],
-};
-
-const tabMeta = {
-  Frontend: { icon: "🎨", bar: "from-blue-500 to-cyan-400",    active: "bg-blue-600",    ring: "ring-blue-500/30"    },
-  Backend:  { icon: "⚙️", bar: "from-green-500 to-teal-400",   active: "bg-green-600",   ring: "ring-green-500/30"   },
-  Database: { icon: "🗄️", bar: "from-emerald-500 to-green-400",active: "bg-emerald-600", ring: "ring-emerald-500/30" },
-  Tools:    { icon: "🛠️", bar: "from-orange-500 to-yellow-400",active: "bg-orange-600",  ring: "ring-orange-500/30"  },
-};
-
-/* ── Skill pill component ── */
-function SkillPill({ icon, name, color }) {
   return (
-    <div className={`group flex items-center gap-2.5 bg-gray-800/70 border border-gray-700/60 rounded-full px-5 py-2.5 mx-2.5 whitespace-nowrap transition-all duration-200 cursor-default select-none ${color}`}>
-      <span className="text-xl group-hover:scale-110 transition-transform duration-200">{icon}</span>
-      <span className="text-gray-300 text-sm font-medium transition-colors duration-200">{name}</span>
+    <motion.button
+      aria-label={`${skill.name}, ${skill.level} percent`}
+      aria-current={isCenter ? "true" : undefined}
+      onClick={onClick}
+      style={{
+        position: "absolute",
+        left: "50%",
+        top: "50%",
+        width: "clamp(160px, 20vw, 210px)",
+        height: "clamp(210px, 28vw, 250px)",
+        borderRadius: "16px",
+        border: isCenter ? `1.5px solid ${accent}` : "1px solid rgba(75,85,99,0.4)",
+        background: "#1b1230",
+        boxShadow: isCenter
+          ? `0 0 28px rgba(${accentRgb},0.4), 0 8px 32px rgba(0,0,0,0.5)`
+          : "0 4px 16px rgba(0,0,0,0.4)",
+        zIndex,
+        cursor: isCenter ? "default" : "pointer",
+        outline: "none",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "10px",
+        padding: "20px 16px 16px",
+        pointerEvents: absOffset > 3 ? "none" : "auto",
+      }}
+      animate={{
+        x: `calc(-50% + ${TX}px)`,
+        y: "-50%",
+        translateZ: TZ,
+        rotateY: RY,
+        opacity,
+        scale,
+      }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0.15 }
+          : { type: "spring", stiffness: 160, damping: 28, mass: 0.8 }
+      }
+    >
+      {/* Icon */}
+      <div
+        style={{
+          width: "52px",
+          height: "52px",
+          borderRadius: "12px",
+          background: `rgba(${accentRgb},0.12)`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          border: `1px solid rgba(${accentRgb},0.25)`,
+          flexShrink: 0,
+        }}
+      >
+        <skill.Icon
+          size={28}
+          style={{ color: isCenter ? accent : `rgba(${accentRgb},0.65)` }}
+        />
+      </div>
+
+      {/* Name */}
+      <p
+        className="font-heading font-semibold text-center leading-tight"
+        style={{
+          fontFamily: "var(--font-heading), sans-serif",
+          fontSize: "13px",
+          color: isCenter ? "#fff" : "rgba(209,213,219,0.75)",
+          letterSpacing: "-0.01em",
+        }}
+      >
+        {skill.name}
+      </p>
+
+      {/* Progress bar */}
+      <div style={{ width: "100%", paddingInline: "4px" }}>
+        <div
+          style={{
+            width: "100%",
+            height: "4px",
+            borderRadius: "2px",
+            background: "rgba(75,85,99,0.4)",
+            overflow: "hidden",
+          }}
+        >
+          <motion.div
+            style={{
+              height: "100%",
+              borderRadius: "2px",
+              background: isCenter
+                ? `linear-gradient(90deg, ${accent}, rgba(${accentRgb},0.6))`
+                : `rgba(${accentRgb},0.35)`,
+            }}
+            initial={{ width: 0 }}
+            animate={{ width: isCenter ? `${skill.level}%` : `${skill.level * 0.5}%` }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.6, ease: "easeOut" }
+            }
+          />
+        </div>
+        <p
+          style={{
+            fontSize: "10px",
+            color: isCenter ? `rgba(${accentRgb},0.9)` : "rgba(107,114,128,0.7)",
+            textAlign: "right",
+            marginTop: "4px",
+            fontFamily: "var(--font-body), monospace",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {skill.level}%
+        </p>
+      </div>
+    </motion.button>
+  );
+}
+
+// ─── SkillsCoverflow ──────────────────────────────────────────────────────────
+function SkillsCoverflow({ tab, prefersReducedMotion }) {
+  const [current, setCurrent] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const dragStart = useRef(0);
+  const autoRef = useRef(null);
+  const stageRef = useRef(null);
+  const [hovered, setHovered] = useState(false);
+
+  const { skills, accent, accentRgb } = tab;
+  const count = skills.length;
+
+  // Reset to middle card when tab changes
+  useEffect(() => {
+    setCurrent(Math.floor(count / 2));
+  }, [tab.id, count]);
+
+  // Autoplay
+  useEffect(() => {
+    if (prefersReducedMotion || hovered) return;
+    autoRef.current = setInterval(() => {
+      setCurrent((c) => (c + 1) % count);
+    }, 3500);
+    return () => clearInterval(autoRef.current);
+  }, [prefersReducedMotion, hovered, count, tab.id]);
+
+  const prev = useCallback(() => setCurrent((c) => (c - 1 + count) % count), [count]);
+  const next = useCallback(() => setCurrent((c) => (c + 1) % count), [count]);
+
+  // Keyboard
+  const handleKeyDown = useCallback((e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+  }, [prev, next]);
+
+  // Touch / drag
+  const handleDragStart = useCallback((e) => {
+    dragStart.current = e.touches?.[0]?.clientX ?? e.clientX;
+    setDragging(true);
+  }, []);
+
+  const handleDragEnd = useCallback((e) => {
+    if (!dragging) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? e.clientX;
+    const delta = dragStart.current - endX;
+    if (Math.abs(delta) > 50) delta > 0 ? next() : prev();
+    setDragging(false);
+  }, [dragging, next, prev]);
+
+  return (
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={`${tab.label} skills`}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      className="focus:outline-none w-full"
+      style={{ outline: "none", maxWidth: "1500px", margin: "0 auto" }}
+    >
+      {/* Glow behind stage */}
+      <div
+        className="relative mx-auto"
+        style={{ maxWidth: "100%", paddingInline: "48px" }}
+      >
+        <div
+          className="absolute inset-0 rounded-3xl blur-3xl pointer-events-none"
+          style={{
+            background: `radial-gradient(ellipse 60% 80% at 50% 50%, rgba(${accentRgb},0.12) 0%, transparent 70%)`,
+          }}
+        />
+
+        {/* Stage */}
+        <div
+          ref={stageRef}
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onTouchStart={handleDragStart}
+          onTouchEnd={handleDragEnd}
+          onMouseDown={handleDragStart}
+          onMouseUp={handleDragEnd}
+          style={{
+            perspective: "900px",
+            height: "400px",
+            position: "relative",
+            overflow: "hidden",
+            touchAction: "pan-y",
+          }}
+        >
+
+          <AnimatePresence mode="sync">
+            {skills.map((skill, i) => (
+              <SkillCard
+                key={`${tab.id}-${skill.name}`}
+                skill={skill}
+                offset={i - current}
+                accent={accent}
+                accentRgb={accentRgb}
+                isCenter={i === current}
+                onClick={() => i !== current && setCurrent(i)}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {/* Prev / Next buttons — desktop only */}
+        <button
+          onClick={prev}
+          aria-label="Previous skill"
+          className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full items-center justify-center transition-all duration-200 z-30"
+          style={{
+            background: "rgba(30,20,50,0.85)",
+            border: `1px solid rgba(${accentRgb},0.3)`,
+            color: accent,
+          }}
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <button
+          onClick={next}
+          aria-label="Next skill"
+          className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full items-center justify-center transition-all duration-200 z-30"
+          style={{
+            background: "rgba(30,20,50,0.85)",
+            border: `1px solid rgba(${accentRgb},0.3)`,
+            color: accent,
+          }}
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+
+      {/* Dots */}
+      <div className="flex justify-center items-center gap-2 mt-4">
+        {skills.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setCurrent(i)}
+            aria-label={`Go to skill ${i + 1}`}
+            style={{
+              height: "6px",
+              borderRadius: "3px",
+              background: i === current ? accent : "rgba(75,85,99,0.5)",
+              width: i === current ? "24px" : "6px",
+              transition: prefersReducedMotion ? "none" : "width 300ms ease, background 300ms ease",
+              border: "none",
+              cursor: "pointer",
+              padding: 0,
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
+// ─── SkillTabs ────────────────────────────────────────────────────────────────
+function SkillTabs({ activeIdx, onSelect }) {
+  return (
+    <div className="flex flex-wrap justify-center gap-3 mb-8" role="tablist">
+      {TABS.map((tab, i) => {
+        const isActive = i === activeIdx;
+        return (
+          <button
+            key={tab.id}
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onSelect(i)}
+            style={{
+              borderColor: isActive ? tab.accent : "rgba(75,85,99,0.5)",
+              color: isActive ? tab.accent : "rgb(156,163,175)",
+              boxShadow: isActive ? `0 0 12px rgba(${tab.accentRgb},0.35)` : "none",
+              background: isActive ? `rgba(${tab.accentRgb},0.08)` : "rgba(30,20,50,0.5)",
+              transition: "border-color 250ms ease, color 250ms ease, box-shadow 250ms ease, background 250ms ease",
+            }}
+            className="flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-medium focus:outline-none"
+          >
+            {tab.label}
+            <span
+              className="text-xs px-1.5 py-0.5 rounded-full"
+              style={{
+                background: isActive ? `rgba(${tab.accentRgb},0.2)` : "rgba(75,85,99,0.4)",
+                color: isActive ? tab.accent : "rgb(156,163,175)",
+              }}
+            >
+              {tab.skills.length}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── Main Skills Section ──────────────────────────────────────────────────────
 export default function Skills() {
-  const [activeTab, setActiveTab] = useState("Frontend");
-  const skills = stackData[activeTab];
-  const meta = tabMeta[activeTab];
+  const [activeIdx, setActiveIdx] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  const activeTab = TABS[activeIdx];
 
   return (
     <section id="skills" className="py-28 relative overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-purple-950/10 to-transparent pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-6">
-        <AnimateOnScroll direction="up" className="text-center mb-16">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+
+        {/* Header */}
+        <AnimateOnScroll direction="up" className="text-center mb-14">
           <p className="text-purple-400 text-sm font-semibold uppercase tracking-widest mb-2">Skills</p>
           <h2 className="text-3xl md:text-4xl font-bold text-white">My Tech Stack</h2>
           <p className="text-gray-400 mt-3 max-w-xl mx-auto">
             Technologies I work with to build modern full-stack applications
           </p>
         </AnimateOnScroll>
-      </div>
 
-      {/* ── Row 1 — left scroll ── */}
-      <div className="mb-3 overflow-hidden skills-fade">
-        <div className="skills-track-left">
-          {[...row1, ...row1].map((s, i) => (
-            <SkillPill key={i} icon={s.icon} name={s.name} color={s.color} />
-          ))}
-        </div>
-      </div>
-
-      {/* ── Row 2 — right scroll ── */}
-      <div className="mb-16 overflow-hidden skills-fade">
-        <div className="skills-track-right">
-          {[...row2, ...row2].map((s, i) => (
-            <SkillPill key={i} icon={s.icon} name={s.name} color={s.color} />
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-6">
-        {/* ── Stack Tabs ── */}
+        {/* Tabs + Coverflow */}
         <AnimateOnScroll direction="up" delay={0.1}>
-          <div className="bg-gray-800/40 border border-gray-700/50 rounded-2xl p-8 mb-10">
-            <h3 className="text-white font-bold text-xl mb-6 text-center">Skills by Stack</h3>
+          <div className="mb-10">
+            <SkillTabs activeIdx={activeIdx} onSelect={setActiveIdx} />
 
-            {/* Tab buttons */}
-            <div className="flex flex-wrap justify-center gap-3 mb-8">
-              {Object.keys(stackData).map((tab) => {
-                const m = tabMeta[tab];
-                const isActive = activeTab === tab;
-                return (
-                  <button key={tab} onClick={() => setActiveTab(tab)}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 ring-2 ${
-                      isActive
-                        ? `${m.active} text-white shadow-lg scale-105 ${m.ring}`
-                        : "bg-gray-700/60 text-gray-400 hover:bg-gray-700 hover:text-white ring-transparent"
-                    }`}>
-                    <span>{m.icon}</span>
-                    {tab}
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? "bg-white/20" : "bg-gray-600"}`}>
-                      {stackData[tab].length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Skills grid */}
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
-              {skills.map((skill, i) => (
-                <motion.div key={skill.name}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.35, delay: i * 0.06 }}
-                  className="bg-gray-700/30 border border-gray-700/40 rounded-xl p-4 hover:border-purple-500/40 transition-all duration-200 group"
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="text-2xl group-hover:scale-110 transition-transform duration-200">{skill.icon}</span>
-                    <div className="flex-1 flex justify-between items-center">
-                      <span className="text-white font-medium text-sm">{skill.name}</span>
-                      <span className="text-gray-400 text-xs font-mono">{skill.level}%</span>
-                    </div>
-                  </div>
-                  {/* Animated bar */}
-                  <div className="w-full bg-gray-700/60 rounded-full h-2 overflow-hidden">
-                    <motion.div
-                      className={`h-2 rounded-full bg-gradient-to-r ${meta.bar} relative`}
-                      initial={{ width: 0 }}
-                      animate={{ width: `${skill.level}%` }}
-                      transition={{ duration: 0.9, delay: i * 0.06, ease: "easeOut" }}
-                    >
-                      {/* Shimmer */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse rounded-full" />
-                    </motion.div>
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={prefersReducedMotion ? false : { opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.2 }}
+              >
+                <SkillsCoverflow
+                  tab={activeTab}
+                  prefersReducedMotion={!!prefersReducedMotion}
+                />
+              </motion.div>
+            </AnimatePresence>
           </div>
         </AnimateOnScroll>
 
-        {/* ── MERN Stack ── */}
+        {/* MERN Stack Expertise */}
         <AnimateOnScroll direction="up" delay={0.2}>
-          <div className="bg-gray-800/40 border border-gray-700/50 rounded-2xl p-8">
-            <h3 className="text-white font-bold text-xl text-center mb-8">MERN Stack Expertise</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-              {[
-                { letter: "M", name: "MongoDB",    role: "NoSQL Database",      color: "text-green-400",  bg: "bg-green-400/8",  border: "border-green-400/20",  glow: "hover:shadow-green-500/20"  },
-                { letter: "E", name: "Express.js", role: "Backend Framework",   color: "text-yellow-400", bg: "bg-yellow-400/8", border: "border-yellow-400/20", glow: "hover:shadow-yellow-500/20" },
-                { letter: "R", name: "React.js",   role: "Frontend Library",    color: "text-blue-400",   bg: "bg-blue-400/8",   border: "border-blue-400/20",   glow: "hover:shadow-blue-500/20"   },
-                { letter: "N", name: "Node.js",    role: "Runtime Environment", color: "text-green-500",  bg: "bg-green-500/8",  border: "border-green-500/20",  glow: "hover:shadow-green-500/20"  },
-              ].map((item, i) => (
-                <motion.div key={item.letter}
-                  className={`text-center p-6 rounded-2xl border ${item.border} ${item.bg} hover:scale-105 hover:shadow-xl ${item.glow} transition-all duration-300 cursor-default`}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: i * 0.1 }}
-                >
-                  <div className={`text-5xl font-black ${item.color} mb-2 drop-shadow-lg`}>{item.letter}</div>
-                  <div className="text-white font-semibold text-sm">{item.name}</div>
-                  <div className="text-gray-400 text-xs mt-0.5">{item.role}</div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
+          <MernExpertise />
         </AnimateOnScroll>
+
       </div>
     </section>
   );

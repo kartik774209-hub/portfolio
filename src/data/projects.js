@@ -7,10 +7,11 @@ const projects = [
     tags: ["Next.js 15", "Node.js", "Express.js", "MongoDB", "JWT", "RBAC", "Cloudinary", "Nginx"],
     github: "https://github.com/",
     live: "https://www.tilakglobalschool.com/",
-    badge: "Full Stack",
+    badge: "Freelance Project",
     badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
     gradient: "from-blue-600/40 via-indigo-600/20 to-cyan-600/40",
     glow: "group-hover:shadow-blue-500/20",
+    accent: "#3b82f6",
   },
   {
     title: "Indian Routes & Trails — Luxury India Tours",
@@ -24,6 +25,7 @@ const projects = [
     badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
     gradient: "from-amber-600/40 via-orange-600/20 to-yellow-600/40",
     glow: "group-hover:shadow-amber-500/20",
+    accent: "#f59e0b",
   },
   {
     title: "Raah India — Tourism Website",
@@ -37,6 +39,7 @@ const projects = [
     badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
     gradient: "from-emerald-600/40 via-teal-600/20 to-cyan-600/40",
     glow: "group-hover:shadow-emerald-500/20",
+    accent: "#14b8a6",
   },
   {
     title: "SwooTech — Tech Store",
@@ -50,6 +53,7 @@ const projects = [
     badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
     gradient: "from-blue-600/40 via-cyan-600/20 to-teal-600/40",
     glow: "group-hover:shadow-blue-500/20",
+    accent: "#a855f7",
   },
   {
     title: "NovaTress — Premium Salon & Academy Website",
@@ -63,6 +67,7 @@ const projects = [
     badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
     gradient: "from-rose-600/40 via-pink-600/20 to-amber-600/40",
     glow: "group-hover:shadow-rose-500/20",
+    accent: "#ec4899",
   },
   {
     title: "Movie Discovery App",
@@ -76,6 +81,7 @@ const projects = [
     badgeColor: "bg-red-500/20 text-red-300 border-red-500/30",
     gradient: "from-red-600/40 via-rose-600/20 to-pink-600/40",
     glow: "group-hover:shadow-red-500/20",
+    accent: "#22c55e",
   },
 ];
 

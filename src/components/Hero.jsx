@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import HolographicCard from "./HolographicCard";
 
 const roles = [
   "MERN Stack Developer",
@@ -13,8 +14,22 @@ export default function Hero() {
   const [roleIndex, setRoleIndex] = useState(0);
   const [displayed, setDisplayed] = useState("");
   const [typing, setTyping] = useState(true);
+  // Gate typewriter + framer-motion entrances until intro finishes
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
+    // If no intro is running (no intro-pending class), start immediately
+    if (!document.documentElement.classList.contains("intro-pending")) {
+      setIntroDone(true);
+      return;
+    }
+    function onDone() { setIntroDone(true); }
+    document.addEventListener("intro:done", onDone, { once: true });
+    return () => document.removeEventListener("intro:done", onDone);
+  }, []);
+
+  useEffect(() => {
+    if (!introDone) return; // wait for intro before starting typewriter
     const current = roles[roleIndex];
     let timeout;
     if (typing) {
@@ -32,24 +47,24 @@ export default function Hero() {
       }
     }
     return () => clearTimeout(timeout);
-  }, [displayed, typing, roleIndex]);
+  }, [displayed, typing, roleIndex, introDone]);
 
   return (
     <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
-      {/* Animated blobs */}
+      {/* Animated blobs — only run after intro */}
       <motion.div
         className="absolute top-20 left-10 w-80 h-80 bg-purple-700/20 rounded-full blur-3xl"
-        animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.35, 0.2] }}
+        animate={introDone ? { scale: [1, 1.2, 1], opacity: [0.2, 0.35, 0.2] } : { scale: 1, opacity: 0 }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute bottom-20 right-10 w-96 h-96 bg-blue-700/15 rounded-full blur-3xl"
-        animate={{ scale: [1, 1.15, 1], opacity: [0.15, 0.28, 0.15] }}
+        animate={introDone ? { scale: [1, 1.15, 1], opacity: [0.15, 0.28, 0.15] } : { scale: 1, opacity: 0 }}
         transition={{ duration: 8, repeat: Infinity, ease: "easeInOut", delay: 2 }}
       />
       <motion.div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-violet-600/8 rounded-full blur-3xl"
-        animate={{ scale: [1, 1.3, 1] }}
+        animate={introDone ? { scale: [1, 1.3, 1] } : { scale: 1, opacity: 0 }}
         transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
       />
 
@@ -58,17 +73,15 @@ export default function Hero() {
         <div className="flex-1 text-center lg:text-left">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6 }}
             className="inline-flex items-center gap-2 bg-purple-900/40 border border-purple-500/30 text-purple-300 text-sm px-4 py-1.5 rounded-full mb-6"
           >
             <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
             Available for Work
-          </motion.div>
-
-          <motion.h1
+          </motion.div>          <motion.h1
             initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
             transition={{ duration: 0.7, delay: 0.1 }}
             className="text-4xl md:text-6xl font-bold text-white mb-4 leading-tight"
           >
@@ -80,7 +93,7 @@ export default function Hero() {
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-xl md:text-2xl text-gray-300 mb-6 h-8"
           >
@@ -93,18 +106,18 @@ export default function Hero() {
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.3 }}
             className="text-gray-400 text-base md:text-lg max-w-xl mb-8 leading-relaxed mx-auto lg:mx-0"
           >
-            Passionate MERN Stack Developer with 9+ months of hands-on practice building
+            Passionate MERN Stack Developer with 10 months of hands-on working experience building
             scalable, high-performance web applications. I turn ideas into reality with
             clean code and modern technologies.
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="flex flex-wrap gap-4 justify-center lg:justify-start mb-10"
           >
@@ -122,15 +135,27 @@ export default function Hero() {
               </svg>
               Download CV
             </a>
-            <a href="#contact"
-              className="border border-gray-600 text-gray-300 hover:bg-gray-800/50 px-7 py-3 rounded-full font-medium transition-all duration-200 hover:scale-105">
-              Get In Touch
+            {/* Get In Touch — animated gradient border */}
+            <a
+              href="#contact"
+              className="git-btn group relative inline-flex items-center justify-center px-7 py-3 rounded-full font-medium text-gray-300 hover:text-white transition-all duration-300 hover:scale-105"
+            >
+              {/* Border track — overflow:hidden clips the spinning gradient exactly to the rounded shape */}
+              <span className="git-border-track" aria-hidden="true">
+                <span className="git-border-spin" />
+              </span>
+              {/* Dark inner fill */}
+              <span className="git-inner" aria-hidden="true" />
+              {/* Hover glow */}
+              <span className="git-glow" aria-hidden="true" />
+              {/* Text — sits above everything */}
+              <span className="relative z-10">Get In Touch</span>
             </a>
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
             transition={{ duration: 0.6, delay: 0.5 }}
             className="flex gap-4 justify-center lg:justify-start"
           >
@@ -156,57 +181,14 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* Right: Avatar */}
+        {/* Right: Holographic Card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="flex-shrink-0 relative"
+          initial={{ opacity: 0, scale: 0.85, y: 20 }}
+          animate={introDone ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.85, y: 20 }}
+          transition={{ duration: 0.9, delay: 0.2, ease: "easeOut" }}
+          className="flex-shrink-0 relative flex items-center justify-center"
         >
-          <motion.div
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {/* Outer glow ring */}
-            <div className="relative w-64 h-64 md:w-80 md:h-80">
-              {/* Animated gradient border */}
-              <div className="absolute inset-0 rounded-full bg-gradient-to-br from-purple-500 via-blue-500 to-violet-600 p-[3px] shadow-2xl shadow-purple-500/30">
-                <div className="w-full h-full rounded-full overflow-hidden bg-gray-900">
-                  <img
-                    src="/kartik.PNG"
-                    alt="Kartik Maru"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-              </div>
-              {/* Rotating glow ring */}
-              <motion.div
-                className="absolute inset-[-4px] rounded-full border-2 border-dashed border-purple-500/30"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-              />
-              {/* Outer soft glow */}
-              <div className="absolute inset-0 rounded-full bg-purple-500/10 blur-xl -z-10" />
-            </div>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.8 }}
-            className="absolute -bottom-4 -left-4 bg-gray-800/90 backdrop-blur border border-gray-700 rounded-xl px-4 py-2 text-center shadow-xl"
-          >
-            <div className="text-2xl font-bold text-purple-400">9+</div>
-            <div className="text-xs text-gray-400">Months Practice</div>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.9 }}
-            className="absolute -top-4 -right-4 bg-gray-800/90 backdrop-blur border border-gray-700 rounded-xl px-4 py-2 text-center shadow-xl"
-          >
-            <div className="text-2xl font-bold text-blue-400">10+</div>
-            <div className="text-xs text-gray-400">Projects</div>
-          </motion.div>
+          <HolographicCard />
         </motion.div>
       </div>
 
